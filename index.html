@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mi Streaming</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0b0f;color:#eee;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.view{display:none;min-height:100%;padding-bottom:calc(30px + env(safe-area-inset-bottom))}.view.on{display:block}
+.hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#0b0b0f 70%,#0b0b0f00)}
+.logo{color:#e50914;font-weight:800;letter-spacing:1px;font-size:17px;flex:none}
+.hd input{flex:1;min-width:0;background:#1a1a22;border:1px solid #2a2a35;border-radius:20px;color:#fff;padding:9px 14px;font-size:15px;outline:0}
+.ib{flex:none;width:38px;height:38px;border-radius:50%;background:#1a1a22;font-size:18px;display:flex;align-items:center;justify-content:center;position:relative}
+.dot{position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:#888}.dot.ok{background:#3ecf6e}.dot.err{background:#e5a50a}
+h2{font-size:18px;margin:20px 14px 10px}
+.row{display:flex;gap:10px;overflow-x:auto;padding:0 14px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
+.cc{flex:none;width:230px}.cc .im{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#222}
+.im img{width:100%;height:100%;object-fit:cover;display:block}
+.bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff40}.bar i{display:block;height:100%;background:#e50914}
+.cc b{display:block;margin-top:6px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc small,.pc small{color:#9a9aa6;font-size:12px}
+.pl{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:#000a;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;padding:0 14px}
+.pc .im{position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,#4a2a6a,#1a1a2a)}.pc b{display:block;margin-top:6px;font-size:13px;line-height:1.25;max-height:2.5em;overflow:hidden}
+.tag{position:absolute;left:6px;top:6px;background:#e50914;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px}
+.empty{padding:40px 24px;text-align:center;color:#aaa;line-height:1.6}
+.btn{display:inline-flex;align-items:center;gap:8px;background:#e50914;color:#fff;padding:12px 22px;border-radius:8px;font-weight:600;font-size:15px}.btn.g{background:#ffffff26}.btn.w{background:#fff;color:#111}
+/* detalle */
+.ban{position:relative;min-height:250px;overflow:hidden;background:#222}
+.ban .bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.55) saturate(1.2)}
+.ban .sh{position:absolute;inset:0;background:linear-gradient(0deg,#0b0b0f,#0b0b0f40 60%,#0b0b0f80)}
+.ban .bk{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:3;width:40px;height:40px;border-radius:50%;background:#000a;font-size:20px}
+.ban .in{position:relative;z-index:2;display:flex;gap:14px;padding:calc(64px + env(safe-area-inset-top)) 16px 14px;align-items:flex-end}
+.ban .po{flex:none;width:104px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#333;box-shadow:0 8px 24px #000a}
+.ban h1{font-size:21px;margin:0 0 4px;line-height:1.2}.ban .mt{color:#bbb;font-size:13px;margin-bottom:12px}
+.mv .ban{min-height:330px}.mv .ban .in{flex-direction:column;align-items:center;text-align:center;padding-top:calc(70px + env(safe-area-inset-top))}
+.mv .ban .po{display:none}.bigplay{width:84px;height:84px;border-radius:50%;background:#ffffffeb;color:#111;font-size:34px;display:flex;align-items:center;justify-content:center;padding-left:6px;border:6px solid #ffffff4d;background-clip:padding-box;margin-bottom:6px}
+.acts{padding:4px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 16px 4px;scrollbar-width:none}.tabs span{flex:none;padding:7px 14px;border-radius:18px;background:#1a1a22;font-size:14px}.tabs span.on{background:#fff;color:#111;font-weight:600}
+.ep{display:flex;gap:12px;padding:10px 16px;align-items:center}.ep:active{background:#ffffff10}
+.ep .th{position:relative;flex:none;width:128px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#222}.ep .t{flex:1;min-width:0}.ep .t b{display:block;font-size:14px}.ep .t small{color:#9a9aa6;font-size:12px}
+.ep .ck{flex:none;width:34px;height:34px;border-radius:50%;background:#ffffff14;font-size:15px}.ep.no{opacity:.35}
+/* reproductor */
+#pl{position:fixed;inset:0;background:#000;z-index:50;display:none}#pl.on{display:block}
+#v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#tap{position:absolute;inset:0}
+.ov{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(#000a,#0000 30%,#0000 60%,#000b)}#pl.ui .ov{opacity:1}#pl.ui .ov button,#pl.ui .ov .sk{pointer-events:auto}
+.tp{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 0}.tp b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:36px}
+.mid button{font-size:28px;width:60px;height:60px;border-radius:50%;background:#0006}.mid .pp{width:76px;height:76px;font-size:34px}
+.bt{position:absolute;left:0;right:0;bottom:0;padding:0 16px calc(10px + env(safe-area-inset-bottom))}
+.sk{height:30px;display:flex;align-items:center;touch-action:none}.sk div{position:relative;flex:1;height:4px;background:#ffffff44;border-radius:2px}.sk i{position:absolute;left:0;top:0;bottom:0;background:#e50914;border-radius:2px}.sk u{position:absolute;top:-6px;width:16px;height:16px;border-radius:50%;background:#e50914;margin-left:-8px}
+.br{display:flex;align-items:center;gap:6px;font-size:13px}.br span.sp{flex:1}.br button{padding:8px 10px;border-radius:6px;background:#ffffff1a;font-size:13px}
+#intro,#nx{position:absolute;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:5;display:none;background:#fffffff0;color:#111;padding:10px 18px;border-radius:6px;font-weight:700;font-size:14px}
+#nx{background:#000d;color:#fff;border:1px solid #fff6;text-align:center;line-height:1.5;font-weight:400;padding:12px 16px}#nx button{margin:6px 4px 0;padding:8px 14px;border-radius:6px;background:#fff;color:#111;font-weight:700}#nx button.g{background:#ffffff30;color:#fff}
+#fl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:34px;opacity:0;pointer-events:none;background:#0008;padding:10px 20px;border-radius:30px}#fl.go{animation:fl .6s}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+#spn{position:absolute;top:50%;left:50%;margin:-20px;width:40px;height:40px;border:4px solid #fff4;border-top-color:#fff;border-radius:50%;animation:rot 1s linear infinite;display:none}@keyframes rot{to{transform:rotate(360deg)}}
+/* menu */
+#sheet{position:fixed;inset:0;z-index:40;background:#000a;display:none;align-items:flex-end}#sheet.on{display:flex}
+#sheet .bx{width:100%;max-height:88%;overflow:auto;background:#15151c;border-radius:16px 16px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+#sheet h3{margin:0 0 6px}#sheet p{color:#aaa;font-size:13px;line-height:1.5;margin:6px 0 10px}
+textarea{width:100%;background:#0b0b0f;border:1px solid #333;border-radius:8px;color:#fff;padding:10px;font-size:12px;height:76px;word-break:break-all}
+.hr{height:1px;background:#ffffff1a;margin:16px 0}
+#toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:20px;font-size:14px;z-index:99;display:none;max-width:90%;text-align:center}
+</style></head><body>
+
+<div class="view on" id="home">
+ <div class="hd"><span class="logo">MI STREAMING</span><input id="q" placeholder="Buscar" oninput="renderHome()"><button class="ib" onclick="openMenu()" aria-label="Menú">⚙<i class="dot" id="dot"></i></button></div>
+ <div id="hb"></div>
+</div>
+<div class="view" id="det"></div>
+
+<div id="pl">
+ <video id="v" playsinline></video><div id="tap"></div><div id="spn"></div><div id="fl"></div>
+ <div class="ov"><div class="tp"><button class="ib" onclick="history.back()" aria-label="Volver">←</button><b id="pt"></b></div>
+  <div class="mid"><button onclick="seekBy(-10)">⟲</button><button class="pp" id="pp" onclick="togglePlay()">⏸</button><button onclick="seekBy(10)">⟳</button></div>
+  <div class="bt"><div class="sk" id="sk"><div><i id="sb"></i><u id="sh"></u></div></div>
+   <div class="br"><span id="tm">0:00 / 0:00</span><span class="sp"></span><button onclick="cycleSpeed()" id="spd">1x</button><button onclick="nextEp(false)" id="nbtn">⏭ Siguiente</button><button onclick="toggleFs()">⛶</button></div></div></div>
+ <button id="intro" onclick="skipIntro()">Saltar intro ▶▶</button>
+ <div id="nx"><div id="nxt"></div><button onclick="nextEp(false)">▶ Siguiente capítulo</button><button class="g" onclick="stayHere()">Quedarme aquí</button></div>
+</div>
+
+<div id="sheet" onclick="if(event.target===this)closeMenu()"><div class="bx" id="sbx"></div></div>
+<div id="toast"></div>
+<input type="file" id="fin" webkitdirectory multiple style="display:none">
+
+<script>
+const $=id=>document.getElementById(id),nfc=s=>String(s).normalize('NFC'),base=p=>p.split(/[\\/]/).pop();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3800)}
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+/* ---------- almacenamiento ---------- */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('ms',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const kget=async k=>{const d=await idb();return new Promise(ok=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})};
+const kset=async(k,v)=>{const d=await idb();return new Promise(ok=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()})};
+/* ---------- carpeta de la biblioteca ---------- */
+const FS={root:null,files:null};
+async function ent(dir,name,dirKind){try{return dirKind?await dir.getDirectoryHandle(name):await dir.getFileHandle(name)}catch(e){const n=nfc(name).toLowerCase();for await(const [k,h] of dir.entries())if(nfc(k).toLowerCase()===n&&h.kind===(dirKind?'directory':'file'))return h;throw e}}
+async function getFile(rel){if(FS.files){const f=FS.files.get(nfc(rel).toLowerCase());if(!f)throw new Error('falta');return f}
+ const p=rel.split('/').filter(Boolean);let d=FS.root;for(let i=0;i<p.length-1;i++)d=await ent(d,p[i],true);return (await ent(d,p[p.length-1],false)).getFile()}
+const rel=p=>{p=String(p).replace(/\\/g,'/');if(p.startsWith('{R}/'))return p.slice(4);const m=p.match(/(?:^|\/)((?:Series|Peliculas)\/.*)$/i);return m?m[1]:p};
+let lib={series:[]},AV=null;
+async function loadLib(){let txt;
+ try{txt=await(await getFile('App/library.json')).text()}catch(e){
+  if(FS.root){try{FS.root=await ent(FS.root,'Mi Streaming',true);txt=await(await getFile('App/library.json')).text()}catch(e2){throw new Error('No encontré App/library.json. Elige la carpeta «Mi Streaming» (la que contiene App, Series y Peliculas).')}}
+  else throw new Error('No encontré App/library.json. Elige la carpeta «Mi Streaming» (la que contiene App, Series y Peliculas).')}
+ lib=JSON.parse(txt.replace(/^﻿/,''));lib.series=(lib.series||[]).filter(s=>s.eps&&s.eps.length);AV=null;
+ try{const m=JSON.parse((await(await getFile('App/movil.json')).text()).replace(/^﻿/,''));AV=new Set(m.files.map(f=>nfc(f).toLowerCase()))}catch(e){}
+ lib.series.forEach(s=>{s._eps=s.eps.map((e,i)=>({e,i})).filter(x=>!AV||AV.has(nfc(rel(x.e.path)).toLowerCase()))});
+ lib.series=lib.series.filter(s=>s._eps.length)}
+async function pickFolder(){
+ if(window.showDirectoryPicker){try{const h=await showDirectoryPicker({id:'mistreaming',mode:'read'});FS.root=h;FS.files=null;await loadLib();await kset('root',h);boot2();return}catch(e){if(e.name==='AbortError')return;toast(e.message||'No se pudo abrir la carpeta');return}}
+ $('fin').click()}
+$('fin').onchange=async ev=>{const fl=[...ev.target.files];if(!fl.length)return;FS.files=new Map();FS.root=null;
+ fl.forEach(f=>{const r=f.webkitRelativePath.split('/').slice(1).join('/');FS.files.set(nfc(r).toLowerCase(),f)});
+ try{await loadLib();boot2()}catch(e){toast(e.message)}};
+/* ---------- progreso (se sincroniza) ---------- */
+let PR={};try{PR=JSON.parse(localStorage.ms_pr||'{}')}catch(e){}
+const persist=()=>{try{localStorage.ms_pr=JSON.stringify(PR)}catch(e){}};
+const skey=s=>nfc(s.name).toLowerCase(),key=(s,e)=>nfc(s.name+'|'+base(e.path)).toLowerCase();
+const stt=(s,e)=>PR[key(s,e)]||{p:e.pos||0,d:e.dur||0,x:e.done?1:0,t:0};
+function setp(s,e,p,d,x){const t=Date.now();PR[key(s,e)]={p:Math.round(p*10)/10,d:Math.round(d||0),x:x?1:0,t};PR['S|'+skey(s)]={l:t,t};persist();SY.soon()}
+const lastT=s=>(PR['S|'+skey(s)]||{}).l||s.last||0;
+const isDone=s=>s._eps.every(x=>stt(s,x.e).x);
+const started=s=>s._eps.some(x=>{const q=stt(s,x.e);return q.x||q.p>5});
+const nextI=s=>{const k=s._eps.findIndex(x=>!stt(s,x.e).x);return k<0?0:k};
+const pct=s=>Math.round(s._eps.reduce((a,x)=>{const q=stt(s,x.e);return a+(q.x?1:(q.d?Math.min(1,q.p/q.d):0))},0)/s._eps.length*100);
+/* ---------- sincronización (GitHub Gist privado) ---------- */
+const SY={cfg:null,busy:0,tm:0,
+ load(){try{SY.cfg=JSON.parse(localStorage.ms_sync||'null')}catch(e){SY.cfg=null}SY.dot(SY.cfg?'':'')},
+ dot(c){const d=$('dot');if(d)d.className='dot '+(c||'')},
+ soon(){clearTimeout(SY.tm);if(SY.cfg)SY.tm=setTimeout(()=>SY.run(),15000)},
+ async run(manual){if(!SY.cfg||SY.busy)return;if(!navigator.onLine){SY.dot('err');if(manual)toast('Sin conexión: se sincronizará cuando haya internet');return}
+  SY.busy=1;const H={Authorization:'Bearer '+SY.cfg.t,Accept:'application/vnd.github+json'},U='https://api.github.com/gists/'+SY.cfg.g;
+  try{const r=await fetch(U,{headers:H});if(!r.ok)throw new Error('gist '+r.status);const j=await r.json(),f=j.files&&j.files['progreso.json'];let rem={};
+   if(f){const t=f.truncated?await(await fetch(f.raw_url)).text():f.content;try{rem=JSON.parse(t).items||{}}catch(e){}}
+   let up=0,dirty=0;for(const k in rem){const a=rem[k],b=PR[k];if(!b||(a.t||0)>(b.t||0)){PR[k]=a;up++}else if((b.t||0)>(a.t||0))dirty=1}
+   for(const k in PR)if(PR[k].t&&!rem[k])dirty=1;
+   if(dirty){const out={};for(const k in PR)if(PR[k].t)out[k]=PR[k];const w=await fetch(U,{method:'PATCH',headers:H,body:JSON.stringify({files:{'progreso.json':{content:JSON.stringify({v:1,items:out})}}})});if(!w.ok)throw new Error('patch '+w.status)}
+   persist();SY.dot('ok');if(manual)toast(up?'Sincronizado: '+up+' cambio(s) traídos':'Todo al día');if(up&&!$('pl').classList.contains('on'))refresh()}
+  catch(e){SY.dot('err');if(manual)toast('No se pudo sincronizar ('+e.message+')')}finally{SY.busy=0}}};
+function setCode(v){v=String(v||'').trim();try{const o=JSON.parse(atob(v.replace(/^MS1-/,'')));if(!o.g||!o.t)throw 0;localStorage.ms_sync=JSON.stringify(o);SY.load();toast('Conectado. Sincronizando…');SY.run(true);openMenu()}catch(e){toast('Ese código no es válido. Cópialo completo desde la app del PC.')}}
+/* ---------- imágenes ---------- */
+const IMG={};async function imgUrl(r){if(IMG[r])return IMG[r];try{return IMG[r]=URL.createObjectURL(await getFile(r))}catch(e){return null}}
+async function hydrate(root){for(const im of root.querySelectorAll('img[data-r]')){const rs=im.dataset.r.split('|').filter(Boolean);(async()=>{for(const r of rs){const u=await imgUrl(r);if(u){im.src=u;return}}im.style.display='none'})()}}
+const thumbRel=e=>e.fp?'App/thumbs/'+e.fp+'.jpg':'';
+const coverRels=s=>[s.cover?rel(s.cover):'',thumbRel(s._eps[0].e)].join('|');
+/* ---------- temporadas ---------- */
+function seasonSplit(s){const n=s.eps.length;if(s.tipo==='pelicula')return[[0,n]];if(Array.isArray(s.sp)&&s.sp.length>1&&s.sp.reduce((a,b)=>a+b,0)===n){let a=0;return s.sp.map(l=>{const r=[a,a+l];a+=l;return r})}
+ if(n<40)return[[0,n]];let k=2;for(let c=2;c<=Math.ceil(n/12);c++)if(Math.abs(n/c-24)<=Math.abs(n/k-24))k=c;const b=Math.floor(n/k),x=n%k,r=[];let a=0;for(let i=0;i<k;i++){const l=b+(i<x?1:0);r.push([a,a+l]);a+=l}return r}
+/* ---------- inicio ---------- */
+let sel=-1;const sorted=()=>lib.series.map((s,i)=>i);
+function renderHome(){const q=nfc($('q').value||'').toLowerCase().trim(),L=lib.series,hb=$('hb');
+ if(!L.length){hb.innerHTML=`<div class="empty"><div style="font-size:46px">📁</div><p>Elige la carpeta <b>Mi Streaming</b> de tu teléfono (la que tiene App, Series y Peliculas).</p><button class="btn" onclick="pickFolder()">Elegir carpeta</button></div>`;return}
+ const vis=i=>!q||nfc(L[i].name).toLowerCase().includes(q);let h='';
+ const cont=L.map((s,i)=>i).filter(i=>started(L[i])&&!isDone(L[i])&&vis(i)).sort((a,b)=>lastT(L[b])-lastT(L[a]));
+ if(cont.length&&!q)h+=`<h2>Seguir viendo</h2><div class="row">${cont.map(i=>{const s=L[i],k=nextI(s),x=s._eps[k],st=stt(s,x.e),mv=s.tipo==='pelicula';return `<div class="cc" onclick="resume(${i})"><div class="im"><img data-r="${esc(thumbRel(x.e)+'|'+(s.cover?rel(s.cover):''))}" alt=""><span class="pl">▶</span><div class="bar"><i style="width:${st.d?Math.min(100,st.p/st.d*100):0}%"></i></div></div><b>${esc(s.name)}</b><small>${mv?'Película':esc(x.e.title)}${st.p>5?' · min '+Math.floor(st.p/60):''}</small></div>`}).join('')}</div>`;
+ const card=i=>{const s=L[i],p=pct(s),mv=s.tipo==='pelicula';return `<div class="pc" onclick="openS(${i})"><div class="im"><img data-r="${esc(coverRels(s))}" alt="">${s.neu?'<span class="tag">NUEVO</span>':''}${p>0?`<div class="bar"><i style="width:${p}%"></i></div>`:''}</div><b>${esc(s.name)}</b><small>${mv?'Película':s._eps.length+' cap.'}</small></div>`};
+ const se=L.map((s,i)=>i).filter(i=>L[i].tipo!=='pelicula'&&vis(i)),pe=L.map((s,i)=>i).filter(i=>L[i].tipo==='pelicula'&&vis(i));
+ if(se.length)h+=`<h2>Series</h2><div class="grid">${se.map(card).join('')}</div>`;if(pe.length)h+=`<h2>Películas</h2><div class="grid">${pe.map(card).join('')}</div>`;
+ if(!se.length&&!pe.length&&!cont.length)h+='<div class="empty">No encontré nada con ese nombre.</div>';
+ hb.innerHTML=h;hydrate(hb)}
+function show(v){['home','det'].forEach(x=>$(x).classList.toggle('on',x===v))}
+function refresh(){if($('det').classList.contains('on')&&sel>=0)renderS();else renderHome()}
+/* ---------- serie / película ---------- */
+let cs=0;
+function openS(i){sel=i;lib.series[i]._ss=null;history.pushState({v:'det'},'');renderS();show('det');window.scrollTo(0,0)}
+function goHome(){show('home');renderHome()}
+function renderS(){const s=lib.series[sel],mv=s.tipo==='pelicula',d=isDone(s),k=nextI(s),st=started(s),p=pct(s),sp=seasonSplit(s),box=$('det');box.className='view on'+(mv?' mv':'');
+ const sOf=i=>sp.findIndex(r=>i>=r[0]&&i<r[1]);const have=[...new Set(s._eps.map(x=>sOf(x.i)))];
+ if(s._ss==null||!have.includes(s._ss))s._ss=sOf(s._eps[k].i);
+ const x=s._eps[k],q=stt(s,x.e),label=d?'↻ Volver a ver':st?'▶ Continuar'+(mv?'':' · '+esc(x.e.title)):'▶ Empezar a ver';
+ let h=`<div class="ban"><div class="bg"></div><div class="sh"></div><button class="bk" onclick="history.back()">←</button><div class="in"><div class="po"><img data-r="${esc(coverRels(s))}" alt=""></div><div style="min-width:0">${mv?`<div class="bigplay" onclick="resume(${sel})">${d?'↻':'▶'}</div>`:''}<h1>${esc(s.name)}</h1><div class="mt">${mv?'Película':s._eps.length+' capítulos'+(have.length>1?' · '+sp.length+' temporadas':'')} · ${p}% visto</div>${mv?'':`<button class="btn w" onclick="resume(${sel})">${label}</button>`}</div></div></div>`;
+ if(mv)h+=`<div class="acts" style="justify-content:center"><button class="btn w" onclick="resume(${sel})">${label}</button>${st&&!d?`<button class="btn g" onclick="restart(${sel})">↻ Desde el inicio</button>`:''}</div>`;
+ else{if(have.length>1)h+=`<div class="tabs">${have.map(t=>`<span class="${t===s._ss?'on':''}" onclick="lib.series[sel]._ss=${t};renderS()">Temporada ${t+1}</span>`).join('')}</div>`;
+  h+='<div style="margin-top:10px">'+s._eps.filter(y=>sOf(y.i)===s._ss).map(y=>{const q2=stt(s,y.e),cur=y===x&&!d;return `<div class="ep"><div class="th" onclick="play(${sel},${s._eps.indexOf(y)})"><img data-r="${esc(thumbRel(y.e))}" alt=""><span class="pl">${q2.x?'↻':'▶'}</span>${q2.d&&!q2.x&&q2.p>5?`<div class="bar"><i style="width:${Math.min(100,q2.p/q2.d*100)}%"></i></div>`:''}</div><div class="t" onclick="play(${sel},${s._eps.indexOf(y)})"><b>${y.i+1}. ${esc(y.e.title)}</b><small>${q2.x?'✓ Visto':q2.p>5?'Quedaste en el min '+Math.floor(q2.p/60):cur?'Te toca este':''}</small></div><button class="ck" onclick="togDone(${sel},${s._eps.indexOf(y)})">${q2.x?'↺':'✓'}</button></div>`}).join('')+'</div>'}
+ box.innerHTML=h;hydrate(box);box.querySelectorAll('.ban img').forEach(im=>{im.addEventListener('load',()=>{box.querySelector('.bg').style.backgroundImage='url('+im.src+')'})})}
+function togDone(i,k){const s=lib.series[i],x=s._eps[k],q=stt(s,x.e);setp(s,x.e,q.x?0:q.p,q.d,!q.x);renderS()}
+function resume(i){const s=lib.series[i];if(isDone(s)){s._eps.forEach(x=>setp(s,x.e,0,stt(s,x.e).d,0));play(i,0)}else play(i,nextI(s))}
+function restart(i){const s=lib.series[i],x=s._eps[nextI(s)];setp(s,x.e,0,stt(s,x.e).d,0);play(i,nextI(s))}
+/* ---------- reproductor ---------- */
+const V=$('v');let ps=null,ck=0,curUrl=null,pend=0,lastSave=0,uiT,wl=null,SPD=[1,1.25,1.5,2,.75],si=0,popOff=false,tapT=0,tapN=0;
+const cur=()=>ps._eps[ck];
+async function play(i,k,keepHist){ps=lib.series[i];sel=i;ck=k;const x=cur(),e=x.e,q=stt(ps,e);popOff=false;$('nx').style.display='none';$('intro').style.display='none';
+ $('pt').textContent=ps.name+(ps.tipo==='pelicula'?'':' · '+e.title);$('pl').classList.add('on');if(!keepHist)history.pushState({v:'pl'},'');
+ $('nbtn').style.display=(ps.tipo==='pelicula'||k+1>=ps._eps.length)?'none':'';
+ let f;try{f=await getFile(rel(e.path))}catch(er){toast('No encuentro este video en el teléfono');closePlayer(true);return}
+ if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(f);pend=(!q.x&&q.p>5)?q.p:0;V.src=curUrl;V.playbackRate=SPD[si];V.play().catch(()=>{});
+ try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch(er){}
+ try{wl=await navigator.wakeLock?.request('screen')}catch(er){}
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:e.title,artist:ps.name,album:'Mi Streaming'});navigator.mediaSession.setActionHandler('nexttrack',()=>nextEp(false));navigator.mediaSession.setActionHandler('play',()=>V.play());navigator.mediaSession.setActionHandler('pause',()=>V.pause())}catch(er){}
+ wake()}
+V.addEventListener('loadedmetadata',()=>{if(pend>0&&pend<V.duration-5)V.currentTime=pend;pend=0;upd()});
+V.addEventListener('error',()=>{toast('Este video no se puede reproducir en el teléfono');});
+V.addEventListener('waiting',()=>$('spn').style.display='block');['playing','canplay','pause','error'].forEach(n=>V.addEventListener(n,()=>$('spn').style.display='none'));
+V.addEventListener('play',()=>$('pp').textContent='⏸');V.addEventListener('pause',()=>{$('pp').textContent='▶';saveNow()});
+const iw=()=>{const e=cur().e;if(ps.introEnd>ps.introStart)return[ps.introStart,ps.introEnd];return Array.isArray(e.intro)?e.intro:null};
+const skipLog=()=>{try{return JSON.parse(localStorage.ms_skip||'{}')[skey(ps)]||[]}catch(e){return[]}};
+const medSkip=()=>{const a=skipLog().slice().sort((x,y)=>x-y);return a.length>=2?a[Math.floor(a.length/2)]:null};
+function saveNow(){if(!ps||!V.duration||!V.src)return;const t=V.currentTime,d=V.duration;setp(ps,cur().e,t,d,d-t<30||stt(ps,cur().e).x&&d-t<(ps.credits||90))}
+function upd(){if(!V.duration)return;const r=V.currentTime/V.duration*100;$('sb').style.width=r+'%';$('sh').style.left=r+'%';$('tm').textContent=fmt(V.currentTime)+' / '+fmt(V.duration)}
+V.addEventListener('timeupdate',()=>{upd();if(!ps||!V.duration)return;const t=V.currentTime,rem=V.duration-t,cr=ps.credits||90,e=cur().e;
+ if(Date.now()-lastSave>5000){lastSave=Date.now();const q=stt(ps,e);setp(ps,e,t,V.duration,q.x||rem<=cr&&V.duration>cr*2)}
+ const w=iw();$('intro').style.display=(w&&t>=w[0]-2&&t<w[1]-1&&$('nx').style.display!=='block')?'block':'none';
+ const nxt=ps.tipo!=='pelicula'&&ck+1<ps._eps.length,sk=medSkip();
+ if(nxt&&rem<=cr&&V.duration>cr*2){if(!popOff&&$('nx').style.display!=='block'){$('nxt').textContent=(sk!=null?'Siguiente capítulo en breve':'Empezaron los créditos')+' · '+ps._eps[ck+1].e.title;$('nx').style.display='block';$('intro').style.display='none'}
+  if(sk!=null&&rem<=sk+.5&&!autoGo){autoGo=1;nextEp(true)}}
+ else if(rem>cr+5)$('nx').style.display='none'});
+let autoGo=0;
+V.addEventListener('ended',()=>{const e=cur().e;setp(ps,e,0,V.duration,1);nextEp(true)});
+function nextEp(auto){if(!ps)return;autoGo=0;const e=cur().e;
+ if(!auto&&V.duration){const rem=V.duration-V.currentTime;if(rem>=0&&rem<420){try{const o=JSON.parse(localStorage.ms_skip||'{}');o[skey(ps)]=(o[skey(ps)]||[]).concat(Math.round(rem)).slice(-5);localStorage.ms_skip=JSON.stringify(o);const m=medSkip();ps.credits=Math.min(300,Math.max(45,(m!=null?m:Math.round(rem))+30))}catch(er){}}}
+ setp(ps,e,0,V.duration||0,1);
+ if(ps.tipo==='pelicula'||ck+1>=ps._eps.length){V.pause();toast(ps.tipo==='pelicula'?'¡Terminaste la película!':'🎉 Terminaste '+ps.name);closePlayer(true);return}
+ play(sel,ck+1,true)}
+function stayHere(){try{const o=JSON.parse(localStorage.ms_skip||'{}');o[skey(ps)]=[];localStorage.ms_skip=JSON.stringify(o)}catch(e){}popOff=true;$('nx').style.display='none';toast('Listo, me quedo aquí')}
+function closePlayer(fromCode){saveNow();V.pause();V.removeAttribute('src');V.load();if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}$('pl').classList.remove('on');
+ try{screen.orientation?.unlock?.()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{wl?.release();wl=null}catch(e){}
+ SY.soon();SY.run();refresh()}
+function togglePlay(){if(V.paused){V.play();flash('▶')}else{V.pause();flash('⏸')}}
+function seekBy(d){V.currentTime=Math.max(0,Math.min(V.duration||0,V.currentTime+d));flash(d>0?'+10 s':'−10 s')}
+function skipIntro(){const w=iw();if(w){V.currentTime=w[1];$('intro').style.display='none'}}
+function cycleSpeed(){si=(si+1)%SPD.length;V.playbackRate=SPD[si];$('spd').textContent=SPD[si]+'x'}
+function toggleFs(){document.fullscreenElement?document.exitFullscreen():$('pl').requestFullscreen?.()}
+function flash(t){const f=$('fl');f.textContent=t;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function wake(){$('pl').classList.add('ui');clearTimeout(uiT);uiT=setTimeout(()=>{if(!V.paused)$('pl').classList.remove('ui')},3500)}
+$('tap').addEventListener('click',ev=>{const now=Date.now();if(now-tapT<320){tapN++;tapT=now;const x=ev.clientX/innerWidth;seekBy(x<.4?-10:x>.6?10:0);if(x>=.4&&x<=.6)togglePlay();return}
+ tapT=now;tapN=0;setTimeout(()=>{if(Date.now()-tapT>=300&&tapN===0){$('pl').classList.contains('ui')&&!V.paused?$('pl').classList.remove('ui'):wake()}},320)});
+const skel=$('sk');function seekAt(x){const r=skel.firstElementChild.getBoundingClientRect();V.currentTime=Math.max(0,Math.min(1,(x-r.left)/r.width))*V.duration;wake()}
+skel.addEventListener('pointerdown',e=>{skel.setPointerCapture(e.pointerId);seekAt(e.clientX);skel._d=1});skel.addEventListener('pointermove',e=>{if(skel._d)seekAt(e.clientX)});skel.addEventListener('pointerup',()=>skel._d=0);
+$('pl').addEventListener('pointerdown',wake);
+window.addEventListener('popstate',()=>{if($('pl').classList.contains('on'))closePlayer(true);else if($('det').classList.contains('on'))goHome()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();else{SY.run();if(wl===null&&$('pl').classList.contains('on'))navigator.wakeLock?.request('screen').then(w=>wl=w).catch(()=>{})}});
+window.addEventListener('pagehide',saveNow);window.addEventListener('online',()=>SY.run());
+/* ---------- menú ---------- */
+function openMenu(){const c=SY.cfg;$('sbx').innerHTML=`<h3>Mi Streaming</h3><p>${lib.series.length} títulos en este teléfono.</p>
+ <button class="btn g" onclick="closeMenu();pickFolder()">📁 Elegir otra carpeta</button><div class="hr"></div>
+ <h3>Sincronizar con el PC</h3><p>${c?'✅ Conectado. Lo que veas aquí aparece en el PC y al revés, usando tus datos móviles o Wi‑Fi (solo se envían los minutos, no los videos).':'Pega el código que te da la app del PC en «Teléfono».'}</p>
+ ${c?`<button class="btn g" onclick="SY.run(true)">🔄 Sincronizar ahora</button> <button class="btn g" onclick="if(confirm('¿Desconectar la sincronización?')){localStorage.removeItem('ms_sync');SY.load();openMenu()}">Desconectar</button>`:`<textarea id="cod" placeholder="Código de sincronización"></textarea><div style="margin-top:8px"><button class="btn" onclick="setCode($('cod').value)">Conectar</button></div>`}
+ <div class="hr"></div><button class="btn g" onclick="closeMenu()">Cerrar</button>`;$('sheet').classList.add('on')}
+function closeMenu(){$('sheet').classList.remove('on')}
+/* ---------- arranque ---------- */
+function boot2(){renderHome();show('home');SY.run()}
+async function boot(){SY.load();try{navigator.storage?.persist?.()}catch(e){}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ let h=null;try{h=await kget('root')}catch(e){}
+ if(h&&h.queryPermission){let p=await h.queryPermission({mode:'read'});if(p==='granted'){try{FS.root=h;await loadLib();boot2();return}catch(e){}}
+  $('hb').innerHTML=`<div class="empty"><div style="font-size:46px">🎬</div><p>Toca para abrir tu catálogo.</p><button class="btn" id="rb">Abrir catálogo</button> <button class="btn g" onclick="pickFolder()">Otra carpeta</button></div>`;
+  $('rb').onclick=async()=>{try{if(await h.requestPermission({mode:'read'})==='granted'){FS.root=h;await loadLib();boot2();return}}catch(e){toast(e.message||'No se pudo abrir')}pickFolder()};return}
+ renderHome()}
+boot();
+</script></body></html>
