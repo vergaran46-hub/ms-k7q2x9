@@ -126,21 +126,26 @@ const isDone=s=>s._eps.every(x=>stt(s,x.e).x);
 const started=s=>s._eps.some(x=>{const q=stt(s,x.e);return q.x||q.p>5});
 const nextI=s=>{const k=s._eps.findIndex(x=>!stt(s,x.e).x);return k<0?0:k};
 const pct=s=>Math.round(s._eps.reduce((a,x)=>{const q=stt(s,x.e);return a+(q.x?1:(q.d?Math.min(1,q.p/q.d):0))},0)/s._eps.length*100);
-/* ---------- sincronización (GitHub Gist privado) ---------- */
+/* ---------- sincronización (Firebase o GitHub Gist) ---------- */
+const fbE=k=>btoa(unescape(encodeURIComponent(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),fbD=k=>{try{return decodeURIComponent(escape(atob(k.replace(/-/g,'+').replace(/_/g,'/'))))}catch(e){return k}};
 const SY={cfg:null,busy:0,tm:0,
  load(){try{SY.cfg=JSON.parse(localStorage.ms_sync||'null')}catch(e){SY.cfg=null}SY.dot(SY.cfg?'':'')},
  dot(c){const d=$('dot');if(d)d.className='dot '+(c||'')},
  soon(){clearTimeout(SY.tm);if(SY.cfg)SY.tm=setTimeout(()=>SY.run(),15000)},
+ async pull(){const c=SY.cfg;if(c.u){const r=await fetch(c.u+'/p/'+c.i+'/items.json');if(!r.ok)throw new Error('firebase '+r.status);const j=(await r.json())||{},o={};for(const k in j)o[fbD(k)]=j[k];return o}
+  const r=await fetch('https://api.github.com/gists/'+c.g,{headers:{Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error('gist '+r.status);const j=await r.json(),f=j.files&&j.files['progreso.json'];let rem={};
+  if(f){const t=f.truncated?await(await fetch(f.raw_url)).text():f.content;try{rem=JSON.parse(t).items||{}}catch(e){}}return rem},
+ async push(dif){const c=SY.cfg;if(c.u){const b={};for(const k in dif)b[fbE(k)]=dif[k];const w=await fetch(c.u+'/p/'+c.i+'/items.json',{method:'PATCH',body:JSON.stringify(b)});if(!w.ok)throw new Error('firebase '+w.status);return}
+  const out={};for(const k in PR)if(PR[k].t)out[k]=PR[k];const w=await fetch('https://api.github.com/gists/'+c.g,{method:'PATCH',headers:{Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'},body:JSON.stringify({files:{'progreso.json':{content:JSON.stringify({v:1,items:out})}}})});if(!w.ok)throw new Error('patch '+w.status)},
  async run(manual){if(!SY.cfg||SY.busy)return;if(!navigator.onLine){SY.dot('err');if(manual)toast('Sin conexión: se sincronizará cuando haya internet');return}
-  SY.busy=1;const H={Authorization:'Bearer '+SY.cfg.t,Accept:'application/vnd.github+json'},U='https://api.github.com/gists/'+SY.cfg.g;
-  try{const r=await fetch(U,{headers:H});if(!r.ok)throw new Error('gist '+r.status);const j=await r.json(),f=j.files&&j.files['progreso.json'];let rem={};
-   if(f){const t=f.truncated?await(await fetch(f.raw_url)).text():f.content;try{rem=JSON.parse(t).items||{}}catch(e){}}
-   let up=0,dirty=0;for(const k in rem){const a=rem[k],b=PR[k];if(!b||(a.t||0)>(b.t||0)){PR[k]=a;up++}else if((b.t||0)>(a.t||0))dirty=1}
-   for(const k in PR)if(PR[k].t&&!rem[k])dirty=1;
-   if(dirty){const out={};for(const k in PR)if(PR[k].t)out[k]=PR[k];const w=await fetch(U,{method:'PATCH',headers:H,body:JSON.stringify({files:{'progreso.json':{content:JSON.stringify({v:1,items:out})}}})});if(!w.ok)throw new Error('patch '+w.status)}
-   persist();SY.dot('ok');if(manual)toast(up?'Sincronizado: '+up+' cambio(s) traídos':'Todo al día');if(up&&!$('pl').classList.contains('on'))refresh()}
+  SY.busy=1;
+  try{const rem=await SY.pull();let up=0,sent=0;const dif={};
+   for(const k in rem){const a=rem[k],b=PR[k];if(!b||(a.t||0)>(b.t||0)){PR[k]=a;up++}else if((b.t||0)>(a.t||0)){dif[k]=b}}
+   for(const k in PR)if(PR[k].t&&!rem[k])dif[k]=PR[k];
+   sent=Object.keys(dif).length;if(sent)await SY.push(dif);
+   persist();SY.dot('ok');if(manual)toast(up||sent?'Sincronizado: '+up+' traídos del PC, '+sent+' enviados':'Todo al día (nada nuevo en ningún lado)');if(up&&!$('pl').classList.contains('on'))refresh()}
   catch(e){SY.dot('err');if(manual)toast('No se pudo sincronizar ('+e.message+')')}finally{SY.busy=0}}};
-function setCode(v){v=String(v||'').trim();try{const o=JSON.parse(atob(v.replace(/^MS1-/,'')));if(!o.g||!o.t)throw 0;localStorage.ms_sync=JSON.stringify(o);SY.load();toast('Conectado. Sincronizando…');SY.run(true);openMenu()}catch(e){toast('Ese código no es válido. Cópialo completo desde la app del PC.')}}
+function setCode(v){v=String(v||'').trim();try{const o=JSON.parse(atob(v.replace(/^MS[12]-/,'')));if(!((o.u&&o.i)||(o.g&&o.t)))throw 0;localStorage.ms_sync=JSON.stringify(o);SY.load();toast('Conectado. Sincronizando…');SY.run(true);openMenu()}catch(e){toast('Ese código no es válido. Cópialo completo desde la app del PC.')}}
 /* ---------- imágenes ---------- */
 const IMG={};async function imgUrl(r){if(IMG[r])return IMG[r];try{return IMG[r]=URL.createObjectURL(await getFile(r))}catch(e){return null}}
 async function hydrate(root){for(const im of root.querySelectorAll('img[data-r]')){const rs=im.dataset.r.split('|').filter(Boolean);(async()=>{for(const r of rs){const u=await imgUrl(r);if(u){im.src=u;return}}im.style.display='none'})()}}
